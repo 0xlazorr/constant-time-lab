@@ -1,5 +1,7 @@
 CC ?= gcc
-CFLAGS = -O2 -Wall -Wextra -Werror
+CFLAGS = -std=c11 -O2 -Wall -Wextra -Werror
+
+.PHONY: all asm clean
 
 all: bench guess
 
@@ -10,4 +12,7 @@ guess: guess.c naive.c compare.h
 	$(CC) $(CFLAGS) naive.c guess.c -o guess
 
 asm: naive.c ct.c
-	$(CC) -O0 -S naive.c -o naive_O0.s && $(CC) -O3 -S ct.c -o ct_O3.s
+	$(CC) -std=c11 -O0 -S naive.c -o naive_O0.s && $(CC) -std=c11 -O3 -S ct.c -o ct_O3.s
+
+clean:
+	rm -f bench guess naive_O0.s ct_O3.s *.o *.so

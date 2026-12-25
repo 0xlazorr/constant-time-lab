@@ -1,5 +1,6 @@
 """Constant-time vs early-exit timing analysis, Welch's t-test, secret recovery, and ASCII plot."""
 
+import hmac
 import math
 from typing import Callable
 
@@ -14,12 +15,7 @@ def naive_compare_bytes(a: bytes, b: bytes) -> bool:
 
 
 def ct_compare_bytes(a: bytes, b: bytes) -> bool:
-    if len(a) != len(b):
-        return False
-    diff = 0
-    for x, y in zip(a, b):
-        diff |= x ^ y
-    return diff == 0
+    return hmac.compare_digest(a, b)
 
 
 def recover_secret_from_oracle(
@@ -53,7 +49,9 @@ def welch_t_stat(sample_a: list[float], sample_b: list[float]) -> float:
     var_b = sum((x - mean_b) ** 2 for x in sample_b) / (nb - 1)
     se = math.sqrt((var_a / na) + (var_b / nb))
     if se == 0.0:
-        return 0.0
+        if mean_a == mean_b:
+            return 0.0
+        return math.copysign(math.inf, mean_a - mean_b)
     return (mean_a - mean_b) / se
 
 
